@@ -4,130 +4,87 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trabalho Final ME315</title>
-
-    <!-- SDK oficial do Supabase via CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-wasm.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <!-- LOGIN -->
     <div id="authView" class="auth-wrap">
         <div class="card auth-card">
             <h2 id="authTitulo">Entrar</h2>
             <p>Trabalho Final ME315</p>
-            <div class="form-group">
-                <label for="email">E-mail</label>
-                <input type="email" id="email" autocomplete="email">
-            </div>
-            <div class="form-group">
-                <label for="senha">Senha</label>
-                <input type="password" id="senha" autocomplete="current-password">
-            </div>
+            <div class="form-group"><label for="email">E-mail</label><input type="email" id="email" autocomplete="email"></div>
+            <div class="form-group"><label for="senha">Senha</label><input type="password" id="senha" autocomplete="current-password"></div>
             <button class="btn" id="btnAuth">Entrar</button>
+            <button class="btn btn-secondary" id="btnGoogle" type="button">
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.1h11a9.4 9.4 0 0 1-4.1 6.2l6.6 5.1c3.9-3.6 6.1-8.8 6.1-15.1z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.4l-6.6-5.1a12 12 0 0 1-17.8-6.3l-6.8 5.2A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M13.1 28.2a12 12 0 0 1 0-8.4l-6.8-5.2a20 20 0 0 0 0 18.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 6.3 14.6l6.8 5.2A12 12 0 0 1 24 12z"/></svg>Entrar com Google
+            </button>
             <button class="link-btn" id="btnToggle" type="button">Criar conta</button>
+            <button class="link-btn" id="btnRecuperar" type="button">Esqueci a senha</button>
             <p class="msg" id="authMsg" role="status"></p>
         </div>
     </div>
-
-    <!-- APP -->
     <div id="appView" class="hidden">
-
-        <header class="topbar">
-            <h1>Credenciamento PPGE</h1>
-            <button class="btn btn-secondary" id="btnLogout">Sair</button>
-        </header>
-
+        <header class="topbar"><h1>Credenciamento PPGE</h1><button class="btn btn-secondary" id="btnLogout">Sair</button></header>
         <main class="content">
-
-            <!-- TELA 1: avaliação do docente -->
+            <p id="bancoMsg" role="status">Carregando banco de dados...</p>
             <section class="view" id="view-avaliacao">
-                <h2>Avaliação do docente</h2>
-                <p>Envie o arquivo do docente para calcular a pontuação.</p>
-
+                <h2>Avaliação do docente</h2><p>Importe as publicações, confira os dados e calcule a pontuação.</p>
                 <div class="card">
-                    <label class="dropzone" for="arquivo">
-                        <strong>Escolher arquivo</strong>
-                        <span id="nomeArquivo">Nenhum arquivo selecionado</span>
-                    </label>
-                    <input type="file" id="arquivo" class="hidden" accept=".xml,.zip">
-                    <button class="btn" id="btnAvaliar" disabled>Calcular</button>
+                    <div class="form-group"><label for="docente">Nome do docente</label><input id="docente" type="text" placeholder="Nome"></div>
+                    <div class="form-group"><label for="anoFim">Último ano do período (4 anos)</label><input id="anoFim" type="number" min="1900" max="2100" value="2026"></div>
+                    <p>Base disponível: 2022 a 2025. A avaliação de 2023 a 2026 é parcial enquanto faltar 2026. Corte adotado: percentil ≥ 0,25; até quatro artigos. Critérios sujeitos à confirmação.</p>
+                    <h2>Benefícios</h2><p>Licenças de maternidade/paternidade: dois anos por ocorrência. Informe os dias de outros benefícios conforme a regra autorizada. Se desconhecidos, deixe em branco.</p>
+                    <div id="beneficios"></div><button class="btn btn-secondary" id="btnBeneficio">Adicionar benefício</button>
                 </div>
-
+                <div class="card">
+                    <label class="dropzone" for="arquivo"><strong>Escolher arquivo</strong><span id="nomeArquivo">XML, ZIP, CSV, Excel, JSON ou PDF</span></label>
+                    <input type="file" id="arquivo" class="hidden" accept=".xml,.zip,.csv,.xlsx,.xls,.json,.pdf">
+                    <button class="btn btn-secondary" id="btnModelo">Baixar modelo CSV</button>
+                    <p id="importMsg" role="status"></p>
+                    <div id="pdfBox" class="hidden"><p>Texto extraído do PDF. Confira e adicione os artigos manualmente; PDFs digitalizados não têm extração automática.</p><textarea id="pdfTexto" rows="8" readonly></textarea></div>
+                    <h2>Conferência dos artigos</h2><p>Informe título, ano e ISSN ou periódico. O Sourceid é opcional. Corrija os dados antes de calcular.</p>
+                    <div class="table-wrap"><table><thead><tr><th>Título</th><th>Ano</th><th>ISSN</th><th>Periódico</th><th>Sourceid</th><th>Data (opcional)</th><th></th></tr></thead><tbody id="artigos"></tbody></table></div>
+                    <button class="btn btn-secondary" id="btnArtigo">Adicionar artigo</button> <button class="btn" id="btnAvaliar" disabled>Calcular</button>
+                    <p id="avaliacaoMsg" role="status"></p>
+                </div>
                 <div class="card" id="resultado">
-                    <div class="stats">
-                        <div class="stat"><span class="stat-label">Pontuação</span><span class="stat-value">–</span></div>
-                        <div class="stat"><span class="stat-label">Mínimo</span><span class="stat-value">1,25</span></div>
-                        <div class="stat"><span class="stat-label">Situação</span><span class="stat-value">–</span></div>
-                    </div>
-                    <table>
-                        <thead><tr><th>Artigo</th><th>Periódico</th><th>Percentil</th></tr></thead>
-                        <tbody><tr><td colspan="3" class="vazio">Os 4 melhores artigos aparecem aqui.</td></tr></tbody>
-                    </table>
+                    <div class="stats"><div class="stat"><span class="stat-label">Pontuação</span><span class="stat-value" id="nota">–</span></div><div class="stat"><span class="stat-label">Mínimo</span><span class="stat-value">1,25</span></div><div class="stat"><span class="stat-label">Situação</span><span class="stat-value" id="situacao">–</span></div></div>
+                    <p id="resumo"></p><h2>Transparência da avaliação</h2>
+                    <div class="table-wrap"><table><thead><tr><th>Artigo</th><th>Ano</th><th>Periódico</th><th>Percentil</th><th>Posição</th><th>Situação</th></tr></thead><tbody id="resultadoArtigos"></tbody></table></div>
+                    <button class="btn btn-secondary" id="btnPDF" disabled>PDF / Imprimir</button> <button class="btn btn-secondary" id="btnCSV" disabled>CSV</button> <button class="btn btn-secondary" id="btnExcel" disabled>Excel</button> <button class="btn btn-secondary" id="btnJSON" disabled>JSON</button>
+                    <p>O histórico salva apenas o resumo e os resultados dos artigos, não o arquivo original nem os motivos das licenças.</p><button class="btn" id="btnSalvar" disabled>Salvar no histórico</button><p id="salvarMsg" role="status"></p>
                 </div>
             </section>
-
-            <!-- TELA 2: rankings -->
             <section class="view hidden" id="view-rankings">
-                <h2>Rankings dos periódicos</h2>
-                <p>Consulte o Scimago por área e por ano.</p>
-
-                <div class="card">
-                    <div class="filtros">
-                        <div class="form-group">
-                            <label for="fArea">Área</label>
-                            <select id="fArea"><option>Todas</option></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="fAno">Ano</label>
-                            <select id="fAno"><option>2025</option><option>2024</option><option>2023</option><option>2022</option></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="fBusca">Periódico</label>
-                            <input type="text" id="fBusca" placeholder="Nome ou ISSN">
-                        </div>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead><tr><th>#</th><th>Periódico</th><th>ISSN</th><th>SJR</th><th>Percentil</th></tr></thead>
-                            <tbody><tr><td colspan="5" class="vazio">A tabela será preenchida pelo banco.</td></tr></tbody>
-                        </table>
-                    </div>
-                </div>
+                <h2>Rankings dos periódicos</h2><p>Consulte o SCImago por área e ano. Até 100 resultados por página.</p>
+                <div class="card"><div class="filtros">
+                    <div class="form-group"><label for="fArea">Área</label><select id="fArea"><option value="">Todas</option></select></div>
+                    <div class="form-group"><label for="fAno">Ano</label><select id="fAno"></select></div>
+                    <div class="form-group"><label for="fBusca">Periódico</label><input type="text" id="fBusca" placeholder="Nome ou ISSN"></div>
+                </div><div class="table-wrap"><table><thead><tr><th>Área</th><th>#</th><th>Periódico</th><th>ISSN</th><th>SJR</th><th>Percentil</th></tr></thead><tbody id="rankingRows"></tbody></table></div>
+                <button class="btn btn-secondary" id="prevRanking">Anterior</button> <button class="btn btn-secondary" id="nextRanking">Próxima</button><p id="rankingMsg"></p></div>
             </section>
-
-            <!-- TELA 3: simulador -->
             <section class="view hidden" id="view-simulador">
-                <h2>Simulador</h2>
-                <p>Teste em quais periódicos submeter para atingir 1,25.</p>
-
-                <div class="card">
-                    <div class="form-group">
-                        <label for="sPeriodico">Periódico alvo</label>
-                        <input type="text" id="sPeriodico" placeholder="Nome ou ISSN">
-                    </div>
-                    <button class="btn">Simular</button>
-                    <p class="vazio" style="margin-top:20px">O resultado e os pontos que faltam aparecem aqui.</p>
+                <h2>Simulador</h2><p>Faça uma avaliação primeiro. A nova publicação é hipotética e usa o percentil do ano de referência.</p>
+                <div class="card"><p id="metaMsg">Nenhuma avaliação calculada.</p>
+                    <div class="form-group"><label for="sAno">Ano de referência</label><select id="sAno"></select></div>
+                    <div class="form-group"><label for="sPeriodico">Periódico alvo</label><input type="text" id="sPeriodico" placeholder="Nome ou ISSN"></div>
+                    <button class="btn btn-secondary" id="btnBuscarRevista">Buscar</button><div class="form-group"><label for="sEscolha">Resultados</label><select id="sEscolha"></select></div>
+                    <button class="btn" id="btnSimular" disabled>Simular</button><p id="simMsg" role="status"></p>
+                    <h2>Periódicos sugeridos</h2><div class="table-wrap"><table><thead><tr><th>Periódico</th><th>Percentil</th><th>Sourceid</th></tr></thead><tbody id="sugestoes"></tbody></table></div>
                 </div>
             </section>
-
+            <section class="view hidden" id="view-historico"><h2>Histórico</h2><p>Avaliações salvas na sua conta.</p><div class="card"><button class="btn btn-secondary" id="btnAtualizarHistorico">Atualizar</button><p id="historicoMsg" role="status"></p><div class="table-wrap"><table><thead><tr><th>Data</th><th>Docente</th><th>Pontuação</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="historicoRows"></tbody></table></div></div></section>
         </main>
-
-        <!-- RODAPÉ: navegação entre as telas -->
-        <nav class="tabbar" aria-label="Navegação principal">
-            <a href="#avaliacao" data-view="avaliacao">Avaliação</a>
-            <a href="#rankings" data-view="rankings">Rankings</a>
-            <a href="#simulador" data-view="simulador">Simulador</a>
-        </nav>
-
+        <nav class="tabbar" aria-label="Navegação principal"><a href="#avaliacao" data-view="avaliacao">Avaliação</a><a href="#rankings" data-view="rankings">Rankings</a><a href="#simulador" data-view="simulador">Simulador</a><a href="#historico" data-view="historico">Histórico</a></nav>
     </div>
-
-    <!-- SUAS CHAVES DO SUPABASE (Project Settings → API) -->
     <script>
     const SUPABASE_URL = 'https://sikucdacxktouklgqpeu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Y_KwtD9Oba1u3a7RoBa8sg_HBAdjge2';
-
     </script>
     <script src="app.js"></script>
 </body>
