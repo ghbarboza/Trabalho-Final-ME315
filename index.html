@@ -35,8 +35,8 @@
                 <h2>Avaliação do docente</h2><p>Importe as publicações, confira os dados e calcule a pontuação.</p>
                 <div class="card">
                     <div class="form-group"><label for="docente">Nome do docente</label><input id="docente" type="text" placeholder="Nome"></div>
-                    <div class="form-group"><label for="anoFim">Último ano do período (4 anos)</label><input id="anoFim" type="number" min="1900" max="2100" value="2026"></div>
-                    <p>Base disponível: 2022 a 2025. A avaliação de 2023 a 2026 é parcial enquanto faltar 2026. Corte adotado: percentil ≥ 0,25; até quatro artigos. Critérios sujeitos à confirmação.</p>
+                    <div class="form-group"><label for="anoFim">Último ano do período (4 anos + benefícios)</label><input id="anoFim" type="number" min="1900" max="2100" value="2026"></div>
+                    <p>Base disponível: 2022 a 2025. Na ausência do ranking do ano ou quando houver ampliação por benefício, utiliza-se o ranking mais recente. Mínimo de percentil: 0,25; até quatro artigos.</p>
                     <h2>Benefícios</h2><p>Licenças de maternidade/paternidade: dois anos por ocorrência. Informe os dias de outros benefícios conforme a regra autorizada. Se desconhecidos, deixe em branco.</p>
                     <div id="beneficios"></div><button class="btn btn-secondary" id="btnBeneficio">Adicionar benefício</button>
                 </div>
@@ -54,7 +54,7 @@
                 <div class="card" id="resultado">
                     <div class="stats"><div class="stat"><span class="stat-label">Pontuação</span><span class="stat-value" id="nota">–</span></div><div class="stat"><span class="stat-label">Mínimo</span><span class="stat-value">1,25</span></div><div class="stat"><span class="stat-label">Situação</span><span class="stat-value" id="situacao">–</span></div></div>
                     <p id="resumo"></p><h2>Transparência da avaliação</h2>
-                    <div class="table-wrap"><table><thead><tr><th>Artigo</th><th>Ano</th><th>Periódico</th><th>Percentil</th><th>Posição</th><th>Situação</th></tr></thead><tbody id="resultadoArtigos"></tbody></table></div>
+                    <div class="table-wrap"><table><thead><tr><th>Artigo</th><th>Ano</th><th>Ranking usado</th><th>Periódico</th><th>Percentil</th><th>Posição</th><th>Situação</th></tr></thead><tbody id="resultadoArtigos"></tbody></table></div>
                     <button class="btn btn-secondary" id="btnPDF" disabled>PDF / Imprimir</button> <button class="btn btn-secondary" id="btnCSV" disabled>CSV</button> <button class="btn btn-secondary" id="btnExcel" disabled>Excel</button> <button class="btn btn-secondary" id="btnJSON" disabled>JSON</button>
                     <p>O histórico salva apenas o resumo e os resultados dos artigos, não o arquivo original nem os motivos das licenças.</p><button class="btn" id="btnSalvar" disabled>Salvar no histórico</button><p id="salvarMsg" role="status"></p>
                 </div>

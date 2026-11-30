@@ -147,7 +147,7 @@ function tabela(id, linhas, colunas, vazio = "Nenhum resultado.") {
 function invalidar() {
     avaliacao = null;
     $("nota").textContent = "–"; $("situacao").textContent = "–"; $("resumo").textContent = "";
-    tabela("resultadoArtigos", [], 6, "Calcule a avaliação."); tabela("sugestoes", [], 3);
+    tabela("resultadoArtigos", [], 7, "Calcule a avaliação."); tabela("sugestoes", [], 3);
     $("metaMsg").textContent = "Nenhuma avaliação calculada."; $("simMsg").textContent = "";
     $("sEscolha").replaceChildren(); $("salvarMsg").textContent = "";
     for (const id of ["btnPDF", "btnCSV", "btnExcel", "btnJSON", "btnSalvar", "btnSimular"]) $(id).disabled = true;
@@ -312,8 +312,8 @@ $("btnAvaliar").onclick = calcular;
 function exibirResultado() {
     const r = avaliacao.resumo;
     $("nota").textContent = numero(r.PONTUACAO); $("situacao").textContent = r.SITUACAO;
-    $("resumo").textContent = `${r.NOME} | Período: ${r.DATA_INICIO} a ${r.DATA_FIM} | ${r.QTD_ARTIGOS} artigos contados | Faltam ${numero(r.PONTOS_FALTANTES)} pontos | ${r.ANOS_FALTANTES} anos sem ranking, ${r.ANOS_EM_REVISAO} anos em revisão, ${r.ARTIGOS_PENDENTES} artigos pendentes, ${r.BENEFICIOS_PENDENTES} benefícios pendentes.` + (avaliacao.ativa ? "" : " Avaliação histórica (somente leitura).");
-    tabela("resultadoArtigos", avaliacao.artigos.map(a => [a.TITULO,a.ANO,a.PERIODICO,numero(a.PERCENTIL),a.POS,a.SITUACAO]), 6);
+    $("resumo").textContent = `${r.NOME} | Período: ${r.DATA_INICIO} a ${r.DATA_FIM} | ${r.QTD_ARTIGOS} artigos contados | Faltam ${numero(r.PONTOS_FALTANTES)} pontos | ${r.ANOS_FALTANTES} anos sem ranking próprio (utilizado o mais recente), ${r.ANOS_EM_REVISAO} anos em revisão, ${r.ARTIGOS_PENDENTES} artigos pendentes, ${r.BENEFICIOS_PENDENTES} benefícios pendentes.` + (avaliacao.ativa ? "" : " Avaliação histórica (somente leitura).");
+    tabela("resultadoArtigos", avaliacao.artigos.map(a => [a.TITULO,a.ANO,a.ANO_RANKING ?? a.ANO,a.PERIODICO,numero(a.PERCENTIL),a.POS,a.SITUACAO]), 7);
     for (const id of ["btnPDF", "btnCSV", "btnExcel", "btnJSON"]) $(id).disabled = false;
     $("btnSalvar").disabled = !avaliacao.ativa;
 }
