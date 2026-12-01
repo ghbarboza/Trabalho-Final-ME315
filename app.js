@@ -77,7 +77,7 @@ function limparDados() {
     for (const id of ["importMsg", "avaliacaoMsg", "salvarMsg", "historicoMsg", "sPeriodico"]) {
         if (id === "sPeriodico") $(id).value = ""; else $(id).textContent = "";
     }
-    if (db) db.run("DELETE FROM SIMULACOES; DELETE FROM ARTIGOS; DELETE FROM BENEFICIOS; DELETE FROM DOCENTES;");
+    if (db) db.run("DELETE FROM ANALISE_ARTIGOS; DELETE FROM SIMULACOES; DELETE FROM ARTIGOS; DELETE FROM BENEFICIOS; DELETE FROM DOCENTES;");
 }
 function mostrarApp(session) {
     const id = session ? session.user.id : null;
@@ -296,16 +296,19 @@ function calcular() {
         });
         db.run("BEGIN");
         try {
-            db.run("DELETE FROM SIMULACOES; DELETE FROM ARTIGOS; DELETE FROM BENEFICIOS; DELETE FROM DOCENTES;");
+            db.run("DELETE FROM ANALISE_ARTIGOS; DELETE FROM SIMULACOES; DELETE FROM ARTIGOS; DELETE FROM BENEFICIOS; DELETE FROM DOCENTES;");
             db.run("INSERT INTO DOCENTES VALUES (1, ?, ?, ?)", [nome, fim - 3, fim]);
             for (const b of beneficios) db.run("INSERT INTO BENEFICIOS(ID_DOCENTE,TIPO,DIAS) VALUES (1,?,?)", b);
             for (const a of artigos) db.run("INSERT INTO ARTIGOS(ID_DOCENTE,TITULO,ANO,ISSN,REVISTA,SOURCEID,DATA_PUBLICACAO) VALUES (1,?,?,?,?,?,?)", a);
+            db.run("INSERT INTO ANALISE_ARTIGOS SELECT * FROM CALCULO_ARTIGOS");
             db.run("COMMIT");
         } catch (e) { db.run("ROLLBACK"); throw e; }
         const r = consulta("SELECT * FROM RESULTADO WHERE ID_DOCENTE = 1")[0];
         const relatorio = consulta("SELECT * FROM RELATORIO_ARTIGOS WHERE ID_DOCENTE = 1 ORDER BY POS IS NULL, POS, ANO DESC, ID_ARTIGO");
         avaliacao = { resumo: r, artigos: relatorio, ativa: true };
-        exibirResultado(); mostrarMeta(); $("avaliacaoMsg").textContent = "Avaliação concluída.";
+        exibirResultado();
+        if (location.hash === "#simulador") mostrarMeta();
+        $("avaliacaoMsg").textContent = "Avaliação concluída.";
     } catch (e) { $("avaliacaoMsg").textContent = e.message; }
 }
 $("btnAvaliar").onclick = calcular;
