@@ -1,0 +1,62 @@
+# Trabalho Final - ME315
+
+## Integrantes
+
+- Guilherme Henrique Da Silva Barboza Gonçalves 266060
+- Daniel de Souza Gama 266805
+- Nathan Recco Neves 277213
+- Victor Eduardo Li 197796
+
+## Arquivos do projeto
+
+- `index.html`: estrutura do site, contendo as telas de login,
+  avaliação, rankings, simulador e histórico.
+
+- `style.css`: responsável pela aparência do site, incluindo
+  cores, fontes, botões e organização das telas.
+
+- `app.js`: responsável pela leitura dos arquivos enviados,
+  comunicação com o banco de dados, login e interação com o site.
+
+- `banco.sql`: contém a lógica do trabalho, como o cálculo dos
+  percentis, seleção dos artigos, benefícios, pontuação,
+  credenciamento e simulação de novas publicações.
+
+- `ranking.sqlite`: banco de dados que reúne os rankings dos
+  periódicos de 2022 a 2025.
+
+- Arquivos `.svg`: elementos gráficos utilizados na identidade
+  visual do site.
+
+## Funcionalidades
+
+- Avaliação automática dos docentes.
+- Importação de arquivos do Currículo Lattes.
+- Consulta dos rankings por área, ano e periódico.
+- Cálculo dos benefícios e ampliação do período de avaliação.
+- Simulação de novas publicações.
+- Sugestão de periódicos.
+- Visualização dos artigos considerados e desconsiderados.
+- Histórico individual de avaliações.
+- Exportação dos resultados.
+
+## Tecnologias utilizadas
+
+- SQL e SQLite: banco de dados e cálculos.
+- HTML, CSS e JavaScript: desenvolvimento do site.
+- SQL.js: execução do SQLite no navegador.
+- Supabase: autenticação e armazenamento do histórico.
+- GitHub Pages: hospedagem do site.
+
+Toda a lógica de avaliação e credenciamento é realizada em SQL.
+O JavaScript é utilizado para a comunicação entre o banco de
+dados e a interface.
+
+## Acesso ao site
+
+Link: https://ghbarboza.github.io/Trabalho-Final-ME315/
+
+## Fonte dos dados
+
+SCImago Journal & Country Rank:
+https://www.scimagojr.com/
