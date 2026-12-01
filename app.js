@@ -341,17 +341,25 @@ function mostrarMeta() {
     tabela("sugestoes", linhas.map(r => [r.PERIODICO,numero(r.PERCENTIL),r.SOURCEID]), 3);
 }
 $("sAno").onchange = () => { $("sEscolha").replaceChildren(); $("btnSimular").disabled = true; $("simMsg").textContent = ""; if (db) mostrarMeta(); };
-$("btnBuscarRevista").onclick = () => {
-    if (!db || !avaliacao?.ativa) return;
+function buscarRevista() {
+    $("sEscolha").replaceChildren();
+    $("btnSimular").disabled = true;
+    if (!db) { $("simMsg").textContent = "Aguarde o carregamento do banco."; return; }
     const ano = Number($("sAno").value), busca = $("sPeriodico").value.trim();
     if (!busca) { $("simMsg").textContent = "Informe o nome, ISSN ou Sourceid do periódico."; return; }
-    const linhas = consulta(`SELECT SOURCEID, PERIODICO, MAX(P) AS P FROM CONSULTA_PERIODICOS
-        WHERE ANO = ? AND (PERIODICO LIKE '%' || ? || '%' OR ISSN LIKE '%' || REPLACE(?,'-','') || '%' OR SOURCEID = ?)
-        GROUP BY SOURCEID, PERIODICO ORDER BY PERIODICO LIMIT 100`, [ano,busca,busca,busca]);
-    $("sEscolha").replaceChildren();
-    for (const r of linhas) $("sEscolha").add(new Option(r.PERIODICO + " (" + numero(r.P) + ")", r.SOURCEID));
-    $("btnSimular").disabled = !linhas.length; $("simMsg").textContent = linhas.length ? "Selecione o periódico." : "Nenhum periódico encontrado.";
-};
+    try {
+        const linhas = consulta(`SELECT SOURCEID, PERIODICO, MAX(P) AS P FROM CONSULTA_PERIODICOS
+            WHERE ANO = ? AND (PERIODICO LIKE '%' || ? || '%' OR REPLACE(ISSN,'-','') LIKE '%' || REPLACE(?,'-','') || '%' OR SOURCEID = ?)
+            GROUP BY SOURCEID, PERIODICO ORDER BY PERIODICO LIMIT 100`, [ano,busca,busca,busca]);
+        for (const r of linhas) $("sEscolha").add(new Option(r.PERIODICO + " (" + numero(r.P) + ")", r.SOURCEID));
+        $("btnSimular").disabled = !linhas.length || !avaliacao?.ativa;
+        $("simMsg").textContent = !linhas.length ? "Nenhum periódico encontrado." :
+            linhas.length + " resultado(s). " + (avaliacao?.ativa ? "Selecione o periódico e clique em Simular." : "Faça uma avaliação para calcular a simulação.");
+    } catch (e) { $("simMsg").textContent = "Erro na busca: " + e.message; }
+}
+$("btnBuscarRevista").onclick = buscarRevista;
+$("sPeriodico").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); buscarRevista(); } });
+$("sPeriodico").addEventListener("input", () => { $("sEscolha").replaceChildren(); $("btnSimular").disabled = true; $("simMsg").textContent = ""; });
 $("btnSimular").onclick = () => {
     if (!avaliacao?.ativa || !$("sEscolha").value) return;
     try {
